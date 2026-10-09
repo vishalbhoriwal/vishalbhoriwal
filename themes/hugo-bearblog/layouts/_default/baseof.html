@@ -15,35 +15,28 @@
   {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
   {{ end -}}
 
-  <!-- Fonts: Inter (UI/headings) + Lora (readable serif for article body) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  {{ $fontsHref := "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" }}
-  <link rel="stylesheet" href="{{ $fontsHref }}" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="{{ $fontsHref }}"></noscript>
-
   {{- partial "style.html" . -}}
+
+  <!-- A partial to be overwritten by the user.
+  Simply place a custom_head.html into
+  your local /layouts/partials-directory -->
   {{- partial "custom_head.html" . -}}
 </head>
 
 <body>
-  <header class="gh-head gh-outer">
-    <div class="gh-inner">
-      {{- partial "header.html" . -}}
-    </div>
+  <header>
+    {{- partial "header.html" . -}}
   </header>
-
   <main>
     {{- block "main" . }}{{- end }}
   </main>
-
-  <footer class="gh-foot gh-outer">
-    <div class="gh-inner">
-      {{- partial "footer.html" . -}}
-    </div>
+  <footer>
+    {{- partial "footer.html" . -}}
   </footer>
 
+  <!-- A partial to be overwritten by the user.
+  Simply place a custom_body.html into
+  your local /layouts/partials-directory -->
   {{- partial "custom_body.html" . -}}
 </body>
 
