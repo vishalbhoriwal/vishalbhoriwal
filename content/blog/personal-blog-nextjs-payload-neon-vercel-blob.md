@@ -241,15 +241,33 @@ export default async function HomePage() {
   })
 
   return (
-    <main>
-      <h1>My Personal Blog</h1>
-      <ul>
-        {posts.map((post) => (
-          <li key={post.id}>
-            <Link href={`/posts/${post.slug}`}>{post.title}</Link>
-          </li>
-        ))}
-      </ul>
+    <main className="container">
+      <section className="intro">
+        <h1>My Personal Blog</h1>
+        <p>Notes on building things for the web.</p>
+      </section>
+
+      <h2 className="section-title">Posts</h2>
+      {posts.length === 0 ? (
+        <p className="muted">No posts yet.</p>
+      ) : (
+        <ul className="post-list">
+          {posts.map((post) => (
+            <li key={post.id}>
+              <Link href={`/posts/${post.slug}`}>{post.title}</Link>
+              {post.publishedAt && (
+                <time dateTime={post.publishedAt}>
+                  {new Date(post.publishedAt).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </time>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   )
 }
@@ -287,10 +305,26 @@ export default async function PostPage({
   if (!post) notFound()
 
   return (
-    <article>
-      <h1>{post.title}</h1>
-      {post.content && <RichText data={post.content} />}
-    </article>
+    <main className="container">
+      <Link href="/" className="back">
+        ← Back to all posts
+      </Link>
+      <article className="post">
+        <h1>{post.title}</h1>
+        {post.publishedAt && (
+          <time className="muted" dateTime={post.publishedAt}>
+            {new Date(post.publishedAt).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </time>
+        )}
+        <div className="prose">
+          {post.content && <RichText data={post.content} />}
+        </div>
+      </article>
+    </main>
   )
 }
 ```
@@ -299,7 +333,229 @@ export default async function PostPage({
 
 ---
 
-## Step 6: Run Database Migrations for Production
+## Step 6: Style Your Blog with CSS
+
+We're using plain CSS, so there's nothing extra to install. The stylesheet uses CSS variables for colors, which makes light and dark mode automatic: it follows the reader's system preference through `prefers-color-scheme`.
+
+### Add the Stylesheet (`src/app/(frontend)/styles.css`)
+
+Replace the contents of the file with the following:
+
+```css
+:root {
+  --bg: #ffffff;
+  --fg: #111111;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --accent: #2563eb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0b0c;
+    --fg: #ededed;
+    --muted: #9ca3af;
+    --border: #27272a;
+    --accent: #60a5fa;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.site-header {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 32px 24px 0;
+}
+
+.site-title {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+}
+
+h1 {
+  font-size: 2.2rem;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+
+.intro {
+  margin-bottom: 56px;
+}
+
+.intro p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.section-title {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.post-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.post-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.post-list a {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.post-list time {
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 32px;
+  font-size: 0.9rem;
+}
+
+.post time {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 32px;
+}
+
+.prose h2,
+.prose h3 {
+  line-height: 1.3;
+  margin: 2em 0 0.5em;
+}
+
+.prose p {
+  margin: 0 0 1.25em;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.prose pre,
+.prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}
+
+.prose pre {
+  background: var(--border);
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.prose blockquote {
+  margin: 1.5em 0;
+  padding-left: 16px;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+```
+
+### Load It in the Layout (`src/app/(frontend)/layout.tsx`)
+
+Import the stylesheet and add a simple site header that links back to the homepage:
+
+```tsx
+import Link from 'next/link'
+import './styles.css'
+
+export const metadata = {
+  title: 'My Personal Blog',
+  description: 'Notes on building things for the web.',
+}
+
+export default function FrontendLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en">
+      <body>
+        <header className="site-header">
+          <Link href="/" className="site-title">
+            My Personal Blog
+          </Link>
+        </header>
+        {children}
+      </body>
+    </html>
+  )
+}
+```
+
+### What Each Part Does
+
+* **`:root` variables** — One place to change the background, text, muted, border, and accent colors.
+* **`.site-header` and `.container`** — Keep every page in a centered, readable 680px column.
+* **`.intro` and `.section-title`** — Style the homepage introduction and the "Posts" heading.
+* **`.post-list`** — Lays out each post as a row with the title on the left and the date on the right.
+* **`.prose`** — Styles the rich-text body of an article: headings, paragraphs, images, code blocks, and blockquotes.
+
+> **Tip:** To change the look of the whole blog, edit the variables at the top. For example, swap `--accent` for your favorite color.
+
+---
+
+## Step 7: Run Database Migrations for Production
 
 While Payload can auto-sync schema changes in development, production should always use explicit migrations.
 
@@ -324,7 +580,7 @@ This ensures any pending database migrations run automatically before Next.js bu
 
 ---
 
-## Step 7: Deploy Your Blog to Vercel
+## Step 8: Deploy Your Blog to Vercel
 
 Create a `vercel.json` file in your project root to explicitly specify the Next.js framework preset:
 
