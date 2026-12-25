@@ -16,6 +16,12 @@ With **Next.js**, **Payload CMS**, **Neon Postgres**, and **Vercel Blob**, you c
 
 In this tutorial, you'll build a clean two-page blog from scratch and deploy it to Vercel. By the end, you'll be able to write articles, save drafts, upload images, and publish posts without touching your code.
 
+## Watch the Video Walkthrough
+
+Prefer to follow along on video? Watch the full walkthrough below, or [open it on YouTube](https://www.youtube.com/watch?v=zyiViltGYhk).
+
+{{< youtube zyiViltGYhk >}}
+
 ---
 
 ## What We're Building
